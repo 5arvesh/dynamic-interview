@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Talentou Design System - Minimalistic & Modern */
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 250 15% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 250 15% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 250 15% 15%;
+
+    /* Talentou Purple */
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 250 20% 96%;
+    --secondary-foreground: 250 15% 15%;
+
+    --muted: 250 15% 95%;
+    --muted-foreground: 250 10% 45%;
+
+    /* Talentou Mint Green Accent */
+    --accent: 160 60% 45%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 250 15% 90%;
+    --input: 250 15% 90%;
+    --ring: 262 83% 58%;
+
+    --radius: 0.75rem;
+
+    /* Success state */
+    --success: 160 60% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 250 10% 30%;
+    --sidebar-primary: 262 83% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 250 15% 95%;
+    --sidebar-accent-foreground: 250 15% 15%;
+    --sidebar-border: 250 15% 90%;
+    --sidebar-ring: 262 83% 58%;
+  }
+
+  .dark {
+    --background: 250 20% 8%;
+    --foreground: 0 0% 98%;
+
+    --card: 250 20% 10%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 250 20% 10%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 262 83% 65%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 250 15% 18%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 250 15% 18%;
+    --muted-foreground: 250 10% 60%;
+
+    --accent: 160 60% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 250 15% 20%;
+    --input: 250 15% 20%;
+    --ring: 262 83% 65%;
+
+    --success: 160 60% 50%;
+    --success-foreground: 0 0% 100%;
+
+    --sidebar-background: 250 20% 10%;
+    --sidebar-foreground: 0 0% 90%;
+    --sidebar-primary: 262 83% 65%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 250 15% 18%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 250 15% 20%;
+    --sidebar-ring: 262 83% 65%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Speaking pulse animation for TA avatar */
+@keyframes speaking-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 hsl(var(--accent) / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 12px hsl(var(--accent) / 0);
+  }
+}
+
+.animate-speaking-pulse {
+  animation: speaking-pulse 1.5s ease-in-out infinite;
+}
+
+/* Subtle fade in animation */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.5s ease-out forwards;
+}
+
+/* Checkmark animation */
+@keyframes checkmark-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-checkmark {
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: checkmark-draw 0.5s ease-out 0.2s forwards;
+}
