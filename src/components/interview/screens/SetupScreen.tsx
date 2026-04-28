@@ -31,10 +31,22 @@ export function SetupScreen({ roleName, companyName, estimatedDuration, onStart 
   const [cameraReady, setCameraReady] = useState(false);
   const [micReady, setMicReady] = useState(false);
   const [networkReady, setNetworkReady] = useState(false);
+  const [networkLatency, setNetworkLatency] = useState<number | null>(null);
+  const [networkFailed, setNetworkFailed] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setNetworkReady(true), 1500);
-    return () => clearTimeout(timer);
+    const measurePing = async () => {
+      if (!navigator.onLine) { setNetworkFailed(true); return; }
+      try {
+        const t = performance.now();
+        await fetch("https://www.cloudflare.com/cdn-cgi/trace", { mode: "no-cors", cache: "no-store" });
+        setNetworkLatency(Math.round(performance.now() - t));
+        setNetworkReady(true);
+      } catch {
+        setNetworkFailed(true);
+      }
+    };
+    measurePing();
   }, []);
 
   const allReady = cameraReady && micReady && networkReady;
@@ -42,12 +54,14 @@ export function SetupScreen({ roleName, companyName, estimatedDuration, onStart 
   return (
     <div className="h-screen overflow-hidden bg-background flex">
       {/* Left Panel — Camera & Mic */}
-      <div className="w-[55%] flex flex-col border-r border-border bg-muted/5">
+      <div className="w-[42%] flex flex-col border-r border-border bg-muted/5">
         <div className="flex-1 flex flex-col gap-3 p-4 min-h-0">
-          <CameraPreview
-            onFaceDetected={setCameraReady}
-            className="flex-1 min-h-0"
-          />
+          <div className="flex-1 min-h-0 flex items-center justify-center">
+            <CameraPreview
+              onFaceDetected={setCameraReady}
+              className="w-full max-h-[260px]"
+            />
+          </div>
           <MicrophoneTest
             onAudioDetected={setMicReady}
             className="shrink-0 p-3"
@@ -56,7 +70,7 @@ export function SetupScreen({ roleName, companyName, estimatedDuration, onStart 
       </div>
 
       {/* Right Panel — Content */}
-      <div className="w-[45%] flex flex-col overflow-y-auto">
+      <div className="w-[58%] flex flex-col overflow-y-auto">
         <div className="flex-1 flex flex-col justify-center gap-6 p-8">
 
           {/* Logo + Welcome */}
@@ -122,6 +136,8 @@ export function SetupScreen({ roleName, companyName, estimatedDuration, onStart 
                 "flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-300",
                 networkReady
                   ? "border-success/30 bg-success/5"
+                  : networkFailed
+                  ? "border-destructive/30 bg-destructive/5"
                   : "border-border bg-muted/20"
               )}
             >
@@ -130,25 +146,39 @@ export function SetupScreen({ roleName, companyName, estimatedDuration, onStart 
                   "w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors",
                   networkReady
                     ? "bg-success/10 text-success"
+                    : networkFailed
+                    ? "bg-destructive/10 text-destructive"
                     : "bg-muted text-muted-foreground"
                 )}
               >
                 {networkReady ? (
                   <Check className="w-4 h-4" />
+                ) : networkFailed ? (
+                  <Wifi className="w-4 h-4" />
                 ) : (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-foreground">
-                  {networkReady ? "Connected" : "Checking connection..."}
+                  {networkReady
+                    ? `Connected · ${networkLatency}ms`
+                    : networkFailed
+                    ? "Connection failed"
+                    : "Checking connection..."}
                 </p>
-                <p className="text-xs text-muted-foreground">Internet connection</p>
+                <p className="text-xs text-muted-foreground">
+                  {networkReady ? "Ping measured" : "Internet connection"}
+                </p>
               </div>
               <Wifi
                 className={cn(
                   "w-4 h-4 shrink-0 transition-colors",
-                  networkReady ? "text-success" : "text-muted-foreground"
+                  networkReady
+                    ? "text-success"
+                    : networkFailed
+                    ? "text-destructive"
+                    : "text-muted-foreground"
                 )}
               />
             </div>

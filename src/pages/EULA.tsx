@@ -43,15 +43,15 @@ export default function EULA() {
 
   return (
     <div className="h-screen overflow-hidden bg-background flex">
-      {/* Left Panel — Camera Feed (same dimensions as SetupScreen) */}
-      <div className="w-[55%] flex flex-col border-r border-border bg-muted/5">
-        <div className="flex-1 p-4 min-h-0">
-          <CandidateVideo className="h-full rounded-xl" />
+      {/* Left Panel — Camera Feed */}
+      <div className="w-[40%] flex flex-col border-r border-border bg-muted/5">
+        <div className="flex-1 min-h-0 flex items-center justify-center p-6">
+          <CandidateVideo className="w-full max-h-[280px] rounded-xl" />
         </div>
       </div>
 
       {/* Right Panel — EULA */}
-      <div className="w-[45%] flex flex-col overflow-hidden">
+      <div className="w-[60%] flex flex-col overflow-hidden">
 
         {/* Header */}
         <div className="px-8 pt-7 pb-4 shrink-0">

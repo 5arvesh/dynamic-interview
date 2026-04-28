@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { CandidateVideo } from "../CandidateVideo";
-import { Send } from "lucide-react";
+import { Send, SkipForward, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 interface MainInterviewScreenProps {
@@ -48,22 +50,17 @@ const interviewFlow = [
 ];
 
 export function MainInterviewScreen({ onComplete }: MainInterviewScreenProps) {
+  const navigate = useNavigate();
   const [currentFlowIndex, setCurrentFlowIndex] = useState(0);
   const [response, setResponse] = useState("");
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentCaption, setCurrentCaption] = useState("");
-  const [lineNumbers, setLineNumbers] = useState<number[]>([1]);
 
   const currentQuestion = interviewFlow[currentFlowIndex];
   const isLastQuestion = currentFlowIndex === interviewFlow.length - 1;
   const inputType = currentQuestion?.type || "video";
   const showInput = (inputType === "text" || inputType === "code") && !isSpeaking;
-
-  useEffect(() => {
-    const lines = response.split("\n").length;
-    setLineNumbers(Array.from({ length: Math.max(lines, 8) }, (_, i) => i + 1));
-  }, [response]);
 
   const speakMessage = useCallback((message: string, onDone?: () => void) => {
     setIsSpeaking(true);
@@ -108,7 +105,22 @@ export function MainInterviewScreen({ onComplete }: MainInterviewScreenProps) {
         }
       });
     }, 800);
-    return () => clearTimeout(timer);
+
+    // Toast on last question
+    let toastTimer: ReturnType<typeof setTimeout>;
+    if (currentFlowIndex === interviewFlow.length - 1) {
+      toastTimer = setTimeout(() => {
+        toast("Interview ending soon", {
+          description: "This is your final question. Thank you for your time — we'll be in touch shortly!",
+          duration: 7000,
+        });
+      }, 1200);
+    }
+
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(toastTimer);
+    };
   }, [currentFlowIndex, currentQuestion, speakMessage, simulateVideoResponse]);
 
   const handleSubmit = async () => {
@@ -124,6 +136,15 @@ export function MainInterviewScreen({ onComplete }: MainInterviewScreenProps) {
     setIsSubmitting(false);
   };
 
+  const handleSkip = () => {
+    if (isLastQuestion) {
+      handleInterviewComplete();
+      return;
+    }
+    setCurrentFlowIndex((prev) => prev + 1);
+    setResponse("");
+  };
+
   const handleInterviewComplete = () => {
     setCurrentCaption(
       "That wraps up our interview! Thank you so much for your time today — it's been a pleasure speaking with you. We'll review everything and get back to you shortly. Have a wonderful day!"
@@ -132,7 +153,7 @@ export function MainInterviewScreen({ onComplete }: MainInterviewScreenProps) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey && inputType === "text") {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       if (response.trim() && !isSubmitting) handleSubmit();
     }
@@ -265,61 +286,64 @@ export function MainInterviewScreen({ onComplete }: MainInterviewScreenProps) {
         )}
       </div>
 
-      {/* ── Left: Text / code input panel (only for text & code questions, after speaking) ── */}
-      {showInput && (
-        <div className="absolute left-6 top-1/2 -translate-y-1/2 w-[360px] z-20 animate-fade-in-up pointer-events-auto">
+      {/* ── Bottom-left: Skip & End controls ── */}
+      <div className="absolute bottom-6 left-6 z-30 flex items-center gap-2">
+        <Button
+          size="sm"
+          onClick={handleSkip}
+          className="gap-1.5 text-white/70 border-white/15 hover:text-white hover:border-white/30 hover:bg-white/10 h-8 px-3 text-xs font-medium backdrop-blur-sm"
+          style={{ background: "rgba(255,255,255,0.06)" }}
+          variant="outline"
+        >
+          <SkipForward className="w-3.5 h-3.5" />
+          Skip Question
+        </Button>
+        <Button
+          size="sm"
+          onClick={() => navigate("/")}
+          className="gap-1.5 text-red-400/80 border-red-500/20 hover:text-red-300 hover:border-red-400/40 hover:bg-red-500/10 h-8 px-3 text-xs font-medium backdrop-blur-sm"
+          style={{ background: "rgba(239,68,68,0.06)" }}
+          variant="outline"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          End Interview
+        </Button>
+      </div>
+
+      {/* ── Right column: Notes panel (typed questions only) + Camera PIP ── */}
+      <div className="absolute right-6 bottom-6 z-30 flex flex-col gap-3">
+
+        {/* Notes / answer panel — appears only for text & code questions after speaking */}
+        {showInput && (
           <div
-            className="rounded-2xl border border-white/12 overflow-hidden"
-            style={{ background: "rgba(8,2,24,0.60)", backdropFilter: "blur(18px)" }}
+            className="w-[280px] rounded-2xl border border-white/12 overflow-hidden animate-fade-in-up"
+            style={{ background: "rgba(8,2,24,0.65)", backdropFilter: "blur(18px)" }}
           >
-            {/* Panel header */}
-            <div className="px-4 py-3 border-b border-white/8 flex items-center gap-2.5">
-              {inputType === "code" ? (
-                <>
-                  <div className="flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-red-400/60" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-400/60" />
-                    <div className="w-3 h-3 rounded-full bg-emerald-400/60" />
-                  </div>
-                  <span className="text-xs text-white/35 ml-1 font-mono">solution.js</span>
-                </>
-              ) : (
-                <span className="text-[11px] font-semibold text-white/40 uppercase tracking-[0.12em]">
-                  Your Response
-                </span>
-              )}
+            {/* Header */}
+            <div className="px-4 py-2.5 border-b border-white/8 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-violet-400 shrink-0" />
+              <span className="text-[11px] font-semibold text-white/45 uppercase tracking-[0.12em]">
+                Your Answer
+              </span>
             </div>
 
-            {/* Input */}
-            {inputType === "code" ? (
-              <div className="flex max-h-[220px] overflow-auto">
-                <div className="px-3 py-3 text-xs font-mono text-white/20 select-none border-r border-white/8 bg-black/20 text-right min-w-[2.5rem]">
-                  {lineNumbers.map((num) => (
-                    <div key={num} className="leading-5">{num}</div>
-                  ))}
-                </div>
-                <textarea
-                  value={response}
-                  onChange={(e) => setResponse(e.target.value)}
-                  className="flex-1 p-3 bg-transparent text-white/90 font-mono text-sm resize-none focus:outline-none leading-5 placeholder:text-white/20"
-                  placeholder="// Write your code here..."
-                  rows={8}
-                />
-              </div>
-            ) : (
-              <Textarea
-                value={response}
-                onChange={(e) => setResponse(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Type your response here... (Enter to send)"
-                className="min-h-[130px] resize-none bg-transparent border-0 text-white/90 placeholder:text-white/20 focus-visible:ring-0 rounded-none text-sm"
-              />
-            )}
+            {/* Notepad textarea */}
+            <Textarea
+              value={response}
+              onChange={(e) => setResponse(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={
+                inputType === "code"
+                  ? "Write your solution here..."
+                  : "Type your response here..."
+              }
+              className="min-h-[140px] resize-none bg-transparent border-0 text-white/90 placeholder:text-white/20 focus-visible:ring-0 rounded-none text-sm leading-relaxed px-4 py-3"
+            />
 
             {/* Footer */}
-            <div className="px-4 py-3 border-t border-white/8 flex items-center justify-between">
+            <div className="px-3 py-2.5 border-t border-white/8 flex items-center justify-between">
               <span className="text-[11px] text-white/25">
-                {inputType === "text" ? "Enter to send · Shift+Enter for new line" : "Write your solution above"}
+                Enter to send
               </span>
               <Button
                 onClick={handleSubmit}
@@ -332,13 +356,11 @@ export function MainInterviewScreen({ onComplete }: MainInterviewScreenProps) {
               </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* ── Bottom-right: Candidate PIP ── */}
-      <div className="absolute bottom-6 right-6 z-30">
-        <div className="relative w-52 rounded-xl overflow-hidden shadow-2xl border border-white/15">
-          <CandidateVideo className="h-36 rounded-none" />
+        {/* Candidate PIP */}
+        <div className="relative w-[280px] rounded-xl overflow-hidden shadow-2xl border border-white/15">
+          <CandidateVideo className="h-40 rounded-none" />
           <div
             className="absolute bottom-2 left-2 rounded-md px-2 py-0.5 text-white text-xs font-medium"
             style={{ background: "rgba(0,0,0,0.65)", backdropFilter: "blur(6px)" }}
@@ -346,6 +368,7 @@ export function MainInterviewScreen({ onComplete }: MainInterviewScreenProps) {
             You
           </div>
         </div>
+
       </div>
     </div>
   );
