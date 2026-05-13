@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft, FileText, ShieldCheck } from "lucide-react";
-import { CandidateVideo } from "@/components/interview/CandidateVideo";
 import talentouLogo from "@/assets/talentou-logo.png";
 
 const eulaSections = [
@@ -43,15 +42,8 @@ export default function EULA() {
 
   return (
     <div className="h-screen overflow-hidden bg-background flex">
-      {/* Left Panel — Camera Feed */}
-      <div className="w-[40%] flex flex-col border-r border-border bg-muted/5">
-        <div className="flex-1 min-h-0 flex items-center justify-center p-6">
-          <CandidateVideo className="w-full max-h-[280px] rounded-xl" />
-        </div>
-      </div>
-
-      {/* Right Panel — EULA */}
-      <div className="w-[60%] flex flex-col overflow-hidden">
+      {/* Full-width EULA */}
+      <div className="w-full flex flex-col overflow-hidden">
 
         {/* Header */}
         <div className="px-8 pt-7 pb-4 shrink-0">
@@ -113,7 +105,7 @@ export default function EULA() {
               variant="outline"
               size="default"
               onClick={() => navigate("/setup")}
-              className="flex items-center gap-1.5 shrink-0"
+              className="flex-1 flex items-center justify-center gap-1.5"
             >
               <ArrowLeft className="w-4 h-4" />
               Back

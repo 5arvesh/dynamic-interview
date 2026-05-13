@@ -286,8 +286,8 @@ export function MainInterviewScreen({ onComplete }: MainInterviewScreenProps) {
         )}
       </div>
 
-      {/* ── Bottom-left: Skip & End controls ── */}
-      <div className="absolute bottom-6 left-6 z-30 flex items-center gap-2">
+      {/* ── Top-center: Skip & End controls ── */}
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
         <Button
           size="sm"
           onClick={handleSkip}

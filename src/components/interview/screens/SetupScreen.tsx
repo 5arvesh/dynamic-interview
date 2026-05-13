@@ -53,25 +53,77 @@ export function SetupScreen({ roleName, companyName, estimatedDuration, onStart 
 
   return (
     <div className="h-screen overflow-hidden bg-background flex">
-      {/* Left Panel — Camera & Mic */}
+      {/* Left Panel — Camera, Mic & Network */}
       <div className="w-[42%] flex flex-col border-r border-border bg-muted/5">
         <div className="flex-1 flex flex-col gap-3 p-4 min-h-0">
-          <div className="flex-1 min-h-0 flex items-center justify-center">
+          <div className="flex-1 min-h-0">
             <CameraPreview
               onFaceDetected={setCameraReady}
-              className="w-full max-h-[260px]"
+              className="w-full h-full"
             />
           </div>
           <MicrophoneTest
             onAudioDetected={setMicReady}
             className="shrink-0 p-3"
           />
+          {/* Network status */}
+          <div
+            className={cn(
+              "shrink-0 flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-all duration-300",
+              networkReady
+                ? "border-success/30 bg-success/5"
+                : networkFailed
+                ? "border-destructive/30 bg-destructive/5"
+                : "border-border bg-muted/20"
+            )}
+          >
+            <div
+              className={cn(
+                "w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors",
+                networkReady
+                  ? "bg-success/10 text-success"
+                  : networkFailed
+                  ? "bg-destructive/10 text-destructive"
+                  : "bg-muted text-muted-foreground"
+              )}
+            >
+              {networkReady ? (
+                <Check className="w-3.5 h-3.5" />
+              ) : networkFailed ? (
+                <Wifi className="w-3.5 h-3.5" />
+              ) : (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-foreground leading-tight">
+                {networkReady
+                  ? `Connected · ${networkLatency} ms`
+                  : networkFailed
+                  ? "Connection failed"
+                  : "Checking connection..."}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {networkReady ? "Latency measured" : "Network check"}
+              </p>
+            </div>
+            <Wifi
+              className={cn(
+                "w-4 h-4 shrink-0 transition-colors",
+                networkReady
+                  ? "text-success"
+                  : networkFailed
+                  ? "text-destructive"
+                  : "text-muted-foreground"
+              )}
+            />
+          </div>
         </div>
       </div>
 
       {/* Right Panel — Content */}
       <div className="w-[58%] flex flex-col overflow-y-auto">
-        <div className="flex-1 flex flex-col justify-center gap-6 p-8">
+        <div className="flex-1 flex flex-col gap-6 p-8">
 
           {/* Logo + Welcome */}
           <div>
@@ -129,73 +181,16 @@ export function SetupScreen({ roleName, companyName, estimatedDuration, onStart 
             </div>
           </div>
 
-          {/* Network check + CTA */}
-          <div className="space-y-3">
-            <div
-              className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-300",
-                networkReady
-                  ? "border-success/30 bg-success/5"
-                  : networkFailed
-                  ? "border-destructive/30 bg-destructive/5"
-                  : "border-border bg-muted/20"
-              )}
-            >
-              <div
-                className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors",
-                  networkReady
-                    ? "bg-success/10 text-success"
-                    : networkFailed
-                    ? "bg-destructive/10 text-destructive"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                {networkReady ? (
-                  <Check className="w-4 h-4" />
-                ) : networkFailed ? (
-                  <Wifi className="w-4 h-4" />
-                ) : (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground">
-                  {networkReady
-                    ? `Connected · ${networkLatency}ms`
-                    : networkFailed
-                    ? "Connection failed"
-                    : "Checking connection..."}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {networkReady ? "Ping measured" : "Internet connection"}
-                </p>
-              </div>
-              <Wifi
-                className={cn(
-                  "w-4 h-4 shrink-0 transition-colors",
-                  networkReady
-                    ? "text-success"
-                    : networkFailed
-                    ? "text-destructive"
-                    : "text-muted-foreground"
-                )}
-              />
-            </div>
-
+          {/* CTA */}
+          <div className="mt-auto">
             <Button
               size="lg"
               onClick={onStart}
               disabled={!allReady}
               className="w-full"
             >
-              {allReady ? "Continue to Terms →" : "Complete the checks to continue"}
+              {allReady ? "Continue to EULA →" : "Complete the checks to continue"}
             </Button>
-
-            <p className="text-center text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-success inline-block shrink-0" />
-              Estimated duration: {estimatedDuration}
-            </p>
           </div>
 
         </div>
